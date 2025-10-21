@@ -5,14 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "arxiv-cli"
 version = "0.1.0"
-description = "Command-line interface for searching and downloading arXiv papers"
+description = "Python toolkit for searching and downloading arXiv papers, with CLI and MCP server for LLM integration"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [
     {name = "Your Name", email = "your.email@example.com"}
 ]
-keywords = ["arxiv", "papers", "research", "cli", "pdf"]
+keywords = ["arxiv", "papers", "research", "cli", "pdf", "mcp", "llm", "ai-agents"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
@@ -40,8 +40,9 @@ arxiv = "arxiv.cli:cli"
 arxiv-mcp = "arxiv.mcp.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/yourusername/arxiv-cli"
-Repository = "https://github.com/yourusername/arxiv-cli"
+Homepage = "https://github.com/LiamConnell/arxiv_for_agents"
+Repository = "https://github.com/LiamConnell/arxiv_for_agents"
+Issues = "https://github.com/LiamConnell/arxiv_for_agents/issues"
 
 [tool.setuptools.packages.find]
 include = ["arxiv*"]

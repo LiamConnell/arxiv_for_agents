@@ -15,13 +15,16 @@ CLI agents work well with well-documented CLI tools and/or MCP servers. This pro
 
 ## Installation
 
-### Option 1: Install as a Package (Recommended)
+### Option 1: Install from GitHub (Recommended)
 
-Install the package locally so you can use the `arxiv` command directly:
+Install directly from the GitHub repository:
 
 ```bash
-# Install in editable mode
-uv pip install -e .
+# Install the latest version
+uv pip install git+https://github.com/LiamConnell/arxiv_for_agents.git
+
+# Or with pip
+pip install git+https://github.com/LiamConnell/arxiv_for_agents.git
 
 # Now you can use the arxiv command
 arxiv --help
@@ -29,12 +32,32 @@ arxiv --help
 
 ### Option 2: Install from Source
 
-```bash
-# Install dependencies
-uv pip install -r requirements.txt
+Clone the repository and install locally:
 
-# Use as a Python module
-uv run python -m arxiv --help
+```bash
+# Clone the repository
+git clone https://github.com/LiamConnell/arxiv_for_agents.git
+cd arxiv_for_agents
+
+# Install in editable mode
+uv pip install -e .
+
+# Now you can use the arxiv command
+arxiv --help
+```
+
+### Option 3: Development Installation
+
+For development with all dependencies:
+
+```bash
+# Clone and install with dev dependencies
+git clone https://github.com/LiamConnell/arxiv_for_agents.git
+cd arxiv_for_agents
+uv pip install -e ".[dev]"
+
+# Run tests
+uv run pytest
 ```
 
 ### Verify Installation
@@ -198,13 +221,27 @@ Pre-built prompt templates to guide usage:
 
 Add to your Claude Desktop config file (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS):
 
+**If installed from GitHub/pip:**
+
+```json
+{
+  "mcpServers": {
+    "arxiv": {
+      "command": "arxiv-mcp"
+    }
+  }
+}
+```
+
+**If running from source/development:**
+
 ```json
 {
   "mcpServers": {
     "arxiv": {
       "command": "uv",
       "args": ["run", "arxiv-mcp"],
-      "cwd": "/path/to/arxiv_cli"
+      "cwd": "/path/to/arxiv_for_agents"
     }
   }
 }
@@ -217,7 +254,7 @@ Or use `--directory` to avoid needing `cwd`:
   "mcpServers": {
     "arxiv": {
       "command": "uv",
-      "args": ["--directory", "/path/to/arxiv_cli", "run", "arxiv-mcp"]
+      "args": ["--directory", "/path/to/arxiv_for_agents", "run", "arxiv-mcp"]
     }
   }
 }
