@@ -1,11 +1,14 @@
-# arXiv CLI
+# arXiv CLI & MCP Server
 
-A Python command-line interface for searching and downloading papers from arXiv.org.
+A Python toolkit for searching and downloading papers from arXiv.org, with both a command-line interface and a Model Context Protocol (MCP) server for LLM integration.
+
+CLI agents work well with well-documented CLI tools and/or MCP servers. This project provides both options. 
 
 ## Features
 
 - **Search** arXiv papers by title, author, abstract, category, and more
 - **Download** PDFs automatically with local caching
+- **MCP Server** for integration with LLM assistants (Claude Desktop, etc.)
 - **Typed responses** using Pydantic models for clean data handling
 - **Rate limiting** built-in to respect arXiv API guidelines
 - **Comprehensive tests** with 26 integration tests (no mocking)
@@ -137,6 +140,102 @@ PDFs are downloaded to `./.arxiv` by default. Change this with:
 arxiv --download-dir ./papers search "ti:transformer"
 ```
 
+## MCP Server (Model Context Protocol)
+
+The arXiv CLI includes a Model Context Protocol (MCP) server that allows LLM assistants (like Claude Desktop) to search and download arXiv papers programmatically.
+
+### Running the MCP Server
+
+```bash
+# Option 1: Using the script entry point (recommended)
+uv run arxiv-mcp
+
+# Option 2: Using the module
+uv run python -m arxiv.mcp
+```
+
+The server runs in stdio mode and communicates via JSON-RPC over stdin/stdout.
+
+### MCP Tools
+
+The server provides 4 tools for paper discovery and management:
+
+1. **search_papers** - Search arXiv with advanced query syntax
+   - Supports field prefixes (ti:, au:, abs:, cat:)
+   - Boolean operators (AND, OR, ANDNOT)
+   - Pagination and sorting options
+   - Returns paper metadata including title, authors, abstract, categories
+
+2. **get_paper** - Get detailed information about a specific paper
+   - Accepts flexible ID formats (1706.03762, arXiv:1706.03762, 1706.03762v1)
+   - Optionally downloads PDF automatically
+   - Returns complete metadata including DOI, journal references, comments
+
+3. **download_paper** - Download PDF for a specific paper
+   - Downloads to local `.arxiv` directory
+   - Returns file path and size information
+   - Supports force re-download option
+
+4. **list_downloaded_papers** - List all locally downloaded PDFs
+   - Shows arxiv IDs, file sizes, and paths
+   - Useful for managing local paper collection
+
+### MCP Resources
+
+The server exposes 2 resources for direct access:
+
+- **paper://{arxiv_id}** - Get formatted paper metadata in markdown
+- **downloads://list** - Get markdown table of all downloaded papers
+
+### MCP Prompts
+
+Pre-built prompt templates to guide usage:
+
+- **search_arxiv_prompt** - Guide for searching arXiv papers
+- **download_paper_prompt** - Guide for downloading and managing papers
+
+### Claude Desktop Configuration
+
+Add to your Claude Desktop config file (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS):
+
+```json
+{
+  "mcpServers": {
+    "arxiv": {
+      "command": "uv",
+      "args": ["run", "arxiv-mcp"],
+      "cwd": "/path/to/arxiv_cli"
+    }
+  }
+}
+```
+
+Or use `--directory` to avoid needing `cwd`:
+
+```json
+{
+  "mcpServers": {
+    "arxiv": {
+      "command": "uv",
+      "args": ["--directory", "/path/to/arxiv_cli", "run", "arxiv-mcp"]
+    }
+  }
+}
+```
+
+### MCP Use Cases
+
+Once configured, you can ask Claude to:
+
+- "Search arXiv for recent papers on transformer architectures"
+- "Find papers by Geoffrey Hinton in the cs.AI category"
+- "Download the 'Attention is All You Need' paper"
+- "Show me papers about neural networks from 2023"
+- "List all the papers I've downloaded"
+- "Get the abstract for arXiv:1706.03762"
+
+The MCP integration allows Claude to autonomously search, retrieve, and manage academic papers from arXiv.
+
 ## Architecture
 
 ### Module Structure
@@ -147,7 +246,11 @@ arxiv/
 ├── __main__.py       # CLI entry point
 ├── cli.py            # Click commands
 ├── models.py         # Pydantic models
-└── services.py       # API client service
+├── services.py       # API client service
+└── mcp/              # MCP server
+    ├── __init__.py   # MCP package exports
+    ├── __main__.py   # MCP server entry point
+    └── server.py     # FastMCP server with tools, resources, prompts
 
 tests/
 └── test_services.py  # Integration tests (26 tests)
